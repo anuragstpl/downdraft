@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Slipstream</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/48.png" alt="" width="34" height="34" />
+      <div class="title">
+        <strong>Slipstream</strong>
+        <span id="status" class="status">Checking…</span>
+      </div>
+      <span id="dot" class="dot"></span>
+    </header>
+
+    <section class="card">
+      <label class="row">
+        <span>
+          <b>Catch downloads</b>
+          <small>Send new downloads to the app</small>
+        </span>
+        <input type="checkbox" id="enabled" class="switch" />
+      </label>
+      <label class="row">
+        <span>
+          <b>Only files larger than</b>
+          <small>Smaller ones stay in Chrome</small>
+        </span>
+        <select id="minSize">
+          <option value="0">Everything</option>
+          <option value="1">1 MB</option>
+          <option value="5">5 MB</option>
+          <option value="20">20 MB</option>
+          <option value="100">100 MB</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card">
+      <form id="add">
+        <input type="url" id="url" placeholder="Paste a link to download" autocomplete="off" />
+        <button type="submit" id="send" title="Download with Slipstream">Download</button>
+      </form>
+      <p id="note" class="note"></p>
+    </section>
+
+    <details>
+      <summary>Advanced</summary>
+      <label class="row">
+        <span><b>App port</b><small>Same as in Settings → Browser</small></span>
+        <input type="number" id="port" min="1024" max="65535" />
+      </label>
+      <label class="row stack">
+        <span><b>Never catch these file types</b><small>Comma separated, e.g. pdf, torrent</small></span>
+        <input type="text" id="skip" placeholder="pdf, torrent" />
+      </label>
+      <p class="id">Extension ID <code id="extId"></code></p>
+    </details>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

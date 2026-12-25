@@ -1,0 +1,46 @@
+[package]
+name = "slipstream"
+version = "1.0.0"
+edition = "2021"
+description = "Slipstream — a fast, multi-connection download manager with a Chrome extension"
+license = "MIT"
+
+[features]
+default = ["gui"]
+# The desktop app. Build with `--no-default-features` for a headless CLI-only binary.
+gui = ["dep:eframe", "dep:egui-phosphor", "dep:rfd", "dep:arboard"]
+
+[dependencies]
+# --- engine ---------------------------------------------------------------
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util", "signal"] }
+tokio-util = "0.7"
+# native-tls = SChannel on Windows (no C toolchain needed), OpenSSL on Linux, Secure Transport on macOS.
+# HTTP/2 is deliberately left out: every segment must get its own TCP connection.
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "stream", "system-proxy"] }
+futures-util = "0.3"
+bytes = "1"
+url = "2"
+percent-encoding = "2"
+parking_lot = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "7"
+open = "5"
+# --- browser bridge -------------------------------------------------------
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+# --- desktop UI -----------------------------------------------------------
+eframe = { version = "0.38", optional = true, features = ["glow"] }
+egui-phosphor = { version = "0.15", optional = true, features = ["regular", "fill", "bold"] }
+rfd = { version = "0.18", optional = true }
+arboard = { version = "3", optional = true, default-features = false }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+[profile.dev]
+debug = "line-tables-only"
