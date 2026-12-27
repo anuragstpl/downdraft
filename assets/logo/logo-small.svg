@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- For 16 and 24 px: the bolt alone, larger, so it stays readable in the browser toolbar. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFB648"/>
+      <stop offset="0.55" stop-color="#FF7A4D"/>
+      <stop offset="1" stop-color="#F9456E"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#tile)"/>
+  <path d="M154 34 L74 138 H120 L102 224 L184 112 H136 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+</svg>
