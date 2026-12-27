@@ -119,6 +119,7 @@ src/
 extension/           Chrome extension (Manifest V3)
 assets/logo/         the logo as SVG (full, small, and grey "app not running" versions)
 store/               Chrome Web Store submission: package builder, listing text, copy-and-paste sheet, images
+RELEASE_NOTES.md     the description of the next release
 tools/
   test_server.py     local server that mimics throttled, flaky and range-less hosts
   e2e_extension.mjs  drives a real Chromium with the extension against the app

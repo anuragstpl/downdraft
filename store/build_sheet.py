@@ -10,6 +10,7 @@ import html
 import json
 import pathlib
 import re
+import urllib.parse
 
 here = pathlib.Path(__file__).resolve().parent
 text = (here / "LISTING.md").read_text(encoding="utf-8")
@@ -63,7 +64,19 @@ def note(text_: str) -> str:
     return f'<p class="note">{text_}</p>'
 
 
+version = manifest["version"]
+notes = (here.parent / "RELEASE_NOTES.md").read_text(encoding="utf-8").strip()
+release_link = "https://github.com/anuragstpl/downdraft/releases/new?" + urllib.parse.urlencode(
+    {"tag": f"v{version}", "title": f"Downdraft {version}", "body": notes}
+)
+
 sections = [
+    (
+        "First: publish the app download on GitHub",
+        note("The store listing sends people to the latest GitHub release for the desktop app, so that release has to exist before you submit.")
+        + note(f'Open <a href="{esc(release_link)}" target="_blank">this prepared release form</a> (tag, title and description are already filled in), drag the file below onto "Attach binaries", and press <b>Publish release</b>.')
+        + file_row("The app to attach", "..\\target\\release-out\\Downdraft.exe"),
+    ),
     (
         "Upload the package",
         note('In the <a href="https://chrome.google.com/webstore/devconsole" target="_blank">developer dashboard</a> press <b>New item</b> and choose this file. In the file window you can paste the path into the "File name" box.')

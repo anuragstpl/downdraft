@@ -4,6 +4,10 @@ Everything to paste into the developer dashboard, in the order the dashboard ask
 
 The quickest way to use this is `store/submit.html`: open it in a browser next to the dashboard and it gives every field below a Copy button.
 
+## 0. Publish the app download first
+
+The listing sends people to the latest GitHub release for the desktop app, so publish that before submitting: on GitHub open **Releases → Draft a new release**, choose the tag `v1.1.0`, paste `RELEASE_NOTES.md` as the description, attach `Downdraft.exe`, and press **Publish release**. `store/submit.html` has a link that fills the form in.
+
 ## 1. Upload
 
 Dashboard → **New item** → upload `store/dist/downdraft-extension-1.1.0.zip`
