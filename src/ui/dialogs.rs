@@ -205,7 +205,7 @@ pub fn show_confirm(ctx: &egui::Context, d: &mut ConfirmRemove, mgr: &Arc<Manage
     let response = modal("confirm-remove").show(ctx, |ui| {
         ui.set_width(440.0);
         let (title, body) = if d.completed {
-            ("Remove from the list?", "The download disappears from Slipstream. The file itself stays unless you tick the box.")
+            ("Remove from the list?", "The download disappears from Downdraft. The file itself stays unless you tick the box.")
         } else {
             ("Cancel this download?", "The part that was already downloaded will be deleted.")
         };
@@ -408,7 +408,7 @@ pub fn show_settings(
             if let Err(e) = config::save(&next) {
                 toasts.push(ToastKind::Bad, format!("Could not save settings: {e}"));
             } else if port_changed {
-                toasts.push(ToastKind::Info, "Restart Slipstream to use the new port");
+                toasts.push(ToastKind::Info, "Restart Downdraft to use the new port");
             } else {
                 toasts.push(ToastKind::Good, "Settings saved");
             }
@@ -449,7 +449,7 @@ fn downloads_tab(ui: &mut Ui, d: &mut SettingsDialog, tex: &Textures) {
         widgets::toggle(ui, &mut d.draft.resume_on_launch, tex);
     });
     if config::AUTOSTART_SUPPORTED {
-        setting(ui, "Start with Windows", "Keeps Slipstream ready so Chrome can always hand downloads over.", |ui| {
+        setting(ui, "Start with Windows", "Keeps Downdraft ready so Chrome can always hand downloads over.", |ui| {
             widgets::toggle(ui, &mut d.autostart, tex);
         });
     }

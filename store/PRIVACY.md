@@ -1,14 +1,14 @@
-# Slipstream privacy policy
+# Downdraft privacy policy
 
 _Last updated: 27 December 2026_
 
-Slipstream is a download manager. It has two parts: a desktop app, and a Chrome extension that hands the downloads you start in Chrome to that app. This policy covers both.
+Downdraft is a download manager. It has two parts: a desktop app, and a Chrome extension that hands the downloads you start in Chrome to that app. This policy covers both.
 
-**In short: Slipstream has no server. Nothing about you or your downloads is sent to the developer or to any third party.**
+**In short: Downdraft has no server. Nothing about you or your downloads is sent to the developer or to any third party.**
 
 ## What the Chrome extension handles
 
-When you start a download in Chrome, or choose "Download with Slipstream" from the right-click menu or the popup, the extension passes the following to the Slipstream app running on the same computer, over a connection to `127.0.0.1` that never leaves your machine:
+When you start a download in Chrome, or choose "Download with Downdraft" from the right-click menu or the popup, the extension passes the following to the Downdraft app running on the same computer, over a connection to `127.0.0.1` that never leaves your machine:
 
 - the address of the file, and the address of the page the link was on
 - the file's name, type and size
@@ -27,15 +27,15 @@ The app keeps a list of your downloads (address, file name, where it was saved, 
 
 The app connects only to the servers that host the files you download. It sends nothing to the developer: no usage statistics, no crash reports, no update checks.
 
-The app listens on your own computer only and accepts downloads only from the Slipstream extension you paired it with. Web pages and other computers on the network cannot push files to it.
+The app listens on your own computer only and accepts downloads only from the Downdraft extension you paired it with. Web pages and other computers on the network cannot push files to it.
 
 ## Sharing
 
-None. Slipstream does not sell, transfer or share any data, because it does not collect any.
+None. Downdraft does not sell, transfer or share any data, because it does not collect any.
 
 ## Deleting your data
 
-Everything Slipstream stores is on your computer. Removing a download in the app removes it from the list. Uninstalling the extension removes its settings, and deleting the app's data folder (`%APPDATA%\Slipstream` on Windows, `~/.config/Slipstream` on Linux, `~/Library/Application Support/Slipstream` on macOS) removes the rest.
+Everything Downdraft stores is on your computer. Removing a download in the app removes it from the list. Uninstalling the extension removes its settings, and deleting the app's data folder (`%APPDATA%\Downdraft` on Windows, `~/.config/Downdraft` on Linux, `~/Library/Application Support/Downdraft` on macOS) removes the rest.
 
 ## Changes
 

@@ -13,7 +13,7 @@ export async function getSettings() {
 }
 
 function endpoint(port, path) {
-  return `http://127.0.0.1:${port}/v1/${path}`;
+  return `http://127.0.0.1:${port}/v2/${path}`;
 }
 
 async function request(port, path, options = {}, timeoutMs = 1500) {
@@ -42,7 +42,7 @@ export async function pingApp(port) {
     // POST, because Chrome only attaches the Origin header (how the app recognises this
     // extension) to non-GET requests made from an extension.
     const { status, body } = await request(port, "ping", { method: "POST" }, 900);
-    if (status === 200 && body && body.app === "slipstream") {
+    if (status === 200 && body && body.app === "downdraft") {
       return { running: true, paired: body.paired !== false, version: body.version || "" };
     }
   } catch {
@@ -65,9 +65,9 @@ export async function sendToApp(port, payload) {
       payload.verify ? 15000 : 4000,
     );
     if (body && typeof body.ok === "boolean") return body;
-    return { ok: false, error: `Slipstream answered ${status}.` };
+    return { ok: false, error: `Downdraft answered ${status}.` };
   } catch {
-    return { ok: false, offline: true, error: "The Slipstream app is not running." };
+    return { ok: false, offline: true, error: "The Downdraft app is not running." };
   }
 }
 
@@ -91,5 +91,5 @@ export function showAppState(state) {
   chrome.action.setIcon({
     path: ok ? { 16: "icons/16.png", 32: "icons/32.png" } : { 16: "icons/16-off.png", 32: "icons/32-off.png" },
   });
-  chrome.action.setTitle({ title: ok ? "Slipstream — connected" : "Slipstream — app not running" });
+  chrome.action.setTitle({ title: ok ? "Downdraft — connected" : "Downdraft — app not running" });
 }

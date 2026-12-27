@@ -1,4 +1,4 @@
-// Slipstream service worker: catches downloads and hands them to the desktop app.
+// Downdraft service worker: catches downloads and hands them to the desktop app.
 
 import { cookieHeader, getSettings, isHttpUrl, pingApp, sendToApp, showAppState } from "./common.js";
 
@@ -84,27 +84,27 @@ function isSkippedType(fileName, list) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Right-click → Download with Slipstream
+// Right-click → Download with Downdraft
 // ---------------------------------------------------------------------------------------------
 
 chrome.runtime.onInstalled.addListener(() => {
   startHeartbeat();
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
-      id: "slipstream-link",
-      title: "Download link with Slipstream",
+      id: "downdraft-link",
+      title: "Download link with Downdraft",
       contexts: ["link"],
     });
     chrome.contextMenus.create({
-      id: "slipstream-media",
-      title: "Download with Slipstream",
+      id: "downdraft-media",
+      title: "Download with Downdraft",
       contexts: ["image", "video", "audio"],
     });
   });
 });
 
 chrome.contextMenus.onClicked.addListener(async (info) => {
-  const url = info.menuItemId === "slipstream-link" ? info.linkUrl : info.srcUrl;
+  const url = info.menuItemId === "downdraft-link" ? info.linkUrl : info.srcUrl;
   if (!isHttpUrl(url)) return;
   const settings = await getSettings();
   const result = await sendToApp(settings.port, {

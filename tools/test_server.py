@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local test server for the Slipstream engine.
+"""Local test server for the Downdraft engine.
 
 Serves one pseudo-random file through several endpoints that mimic real-world servers:
 
@@ -164,7 +164,7 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif path == "/dl.html":
-            body = b"""<html><body><h1>Slipstream test page</h1>
+            body = b"""<html><body><h1>Downdraft test page</h1>
 <a id="dl" href="/fast.bin" download="browser-test.bin">download</a></body></html>"""
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")

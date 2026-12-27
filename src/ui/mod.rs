@@ -94,7 +94,7 @@ fn pick_renderer(forced: Option<Renderer>, saved: Option<Renderer>, died_with: O
 fn native_options(renderer: Renderer) -> eframe::NativeOptions {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(config::APP_NAME)
-        .with_app_id("slipstream")
+        .with_app_id("downdraft")
         .with_inner_size([1140.0, 740.0])
         .with_min_inner_size([900.0, 560.0]);
     if let Ok(icon) = eframe::icon_data::from_png_bytes(theme::ICON_PNG) {
@@ -124,9 +124,14 @@ fn native_options(renderer: Renderer) -> eframe::NativeOptions {
     options
 }
 
+/// See [`extension_bundle::refresh_exported`].
+pub fn refresh_exported_extension() -> Vec<PathBuf> {
+    extension_bundle::refresh_exported()
+}
+
 pub fn run(mgr: Arc<Manager>, minimized: bool) {
-    // SLIPSTREAM_RENDERER=wgpu|glow overrides the automatic choice.
-    let forced = std::env::var("SLIPSTREAM_RENDERER").ok().and_then(|v| Renderer::parse(&v));
+    // DOWNDRAFT_RENDERER=wgpu|glow overrides the automatic choice.
+    let forced = std::env::var("DOWNDRAFT_RENDERER").ok().and_then(|v| Renderer::parse(&v));
     let died_with = read_renderer(&starting_marker());
     let (first, changed) = pick_renderer(forced, read_renderer(&renderer_choice()), died_with);
     if changed {
@@ -161,7 +166,7 @@ pub fn run(mgr: Arc<Manager>, minimized: bool) {
     }
 
     let message = format!(
-        "Slipstream could not open its window.\n\n{}\n\nDetails were saved to:\n{}",
+        "Downdraft could not open its window.\n\n{}\n\nDetails were saved to:\n{}",
         problems.join("\n"),
         crate::applog::path().display()
     );
@@ -288,8 +293,8 @@ impl App {
             start_minimized: minimized,
             startup,
         };
-        // Developer aid for screenshots: SLIPSTREAM_UI_OPEN=add|settings|browser|select
-        match std::env::var("SLIPSTREAM_UI_OPEN").unwrap_or_default().as_str() {
+        // Developer aid for screenshots: DOWNDRAFT_UI_OPEN=add|settings|browser|select
+        match std::env::var("DOWNDRAFT_UI_OPEN").unwrap_or_default().as_str() {
             "add" => app.add = Some(AddDialog::new(&app.mgr, Some("https://example.com/files/ubuntu-26.04-desktop-amd64.iso".into()))),
             "settings" => app.settings = Some(SettingsDialog::new(&app.mgr, SettingsTab::Downloads)),
             "browser" => app.settings = Some(SettingsDialog::new(&app.mgr, SettingsTab::Browser)),
@@ -1213,7 +1218,7 @@ mod tests {
         assert_eq!(pick_renderer(None, Some(Glow), Some(Wgpu)), (Glow, false));
         // …and if the saved one dies too, go back.
         assert_eq!(pick_renderer(None, Some(Glow), Some(Glow)), (Wgpu, true));
-        // An explicit SLIPSTREAM_RENDERER always wins and is never written down.
+        // An explicit DOWNDRAFT_RENDERER always wins and is never written down.
         assert_eq!(pick_renderer(Some(Glow), Some(Wgpu), Some(Glow)), (Glow, false));
     }
 

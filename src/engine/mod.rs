@@ -209,7 +209,7 @@ impl Manager {
             crate::applog::line(format!("HTTP client with the system proxy failed ({error}); retrying without a proxy"));
             build_client(false).unwrap_or_else(|error| {
                 crate::applog::line(format!("HTTP client could not be created: {error}"));
-                crate::applog::fatal_dialog(&format!("Slipstream could not start its network engine:\n\n{error}"));
+                crate::applog::fatal_dialog(&format!("Downdraft could not start its network engine:\n\n{error}"));
                 std::process::exit(1);
             })
         });
@@ -745,7 +745,7 @@ mod live_tests {
     }
 
     fn temp_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("slipstream-test-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("downdraft-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

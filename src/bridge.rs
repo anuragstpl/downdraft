@@ -96,20 +96,34 @@ async fn preflight(headers: HeaderMap) -> Response {
     cors(StatusCode::NO_CONTENT.into_response(), &headers)
 }
 
+/// How the app names itself to the extension.
+const APP_ID: &str = "downdraft";
+/// Until 1.1 the app was called Slipstream. An extension from then stays loaded in Chrome until
+/// the browser restarts, and keeps asking for the app by that name on the /v1 routes.
+const LEGACY_APP_ID: &str = "slipstream";
+
 async fn ping(State(mgr): State<Arc<Manager>>, headers: HeaderMap) -> Response {
-    if !host_ok(&headers) {
+    ping_as(APP_ID, &mgr, &headers)
+}
+
+async fn ping_legacy(State(mgr): State<Arc<Manager>>, headers: HeaderMap) -> Response {
+    ping_as(LEGACY_APP_ID, &mgr, &headers)
+}
+
+fn ping_as(app_id: &str, mgr: &Arc<Manager>, headers: &HeaderMap) -> Response {
+    if !host_ok(headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    let mut body = json!({ "app": "slipstream", "version": APP_VERSION, "ok": true });
-    if let Caller::Extension(id) = caller(&headers) {
-        let paired = extension_allowed(&mgr, &id);
+    let mut body = json!({ "app": app_id, "version": APP_VERSION, "ok": true });
+    if let Caller::Extension(id) = caller(headers) {
+        let paired = extension_allowed(mgr, &id);
         body["paired"] = json!(paired);
         if paired {
             mgr.bridge.lock().last_seen = Some(Instant::now());
             mgr.request_repaint();
         }
     }
-    reply(StatusCode::OK, body, &headers)
+    reply(StatusCode::OK, body, headers)
 }
 
 async fn download(State(mgr): State<Arc<Manager>>, headers: HeaderMap, body: Bytes) -> Response {
@@ -124,7 +138,7 @@ async fn download(State(mgr): State<Arc<Manager>>, headers: HeaderMap, body: Byt
     if !extension_allowed(&mgr, &id) {
         return reply(
             StatusCode::FORBIDDEN,
-            json!({ "ok": false, "error": format!("Extension {id} is not paired with Slipstream. Add its ID in Settings → Browser.") }),
+            json!({ "ok": false, "error": format!("Extension {id} is not paired with Downdraft. Add its ID in Settings → Browser.") }),
             &headers,
         );
     }
@@ -170,12 +184,20 @@ async fn download(State(mgr): State<Arc<Manager>>, headers: HeaderMap, body: Byt
 
 /// A second copy of the app asks the running one to come to the front.
 async fn focus(State(mgr): State<Arc<Manager>>, headers: HeaderMap) -> Response {
-    if !host_ok(&headers) || matches!(caller(&headers), Caller::Web) {
+    focus_as(APP_ID, &mgr, &headers)
+}
+
+async fn focus_legacy(State(mgr): State<Arc<Manager>>, headers: HeaderMap) -> Response {
+    focus_as(LEGACY_APP_ID, &mgr, &headers)
+}
+
+fn focus_as(app_id: &str, mgr: &Arc<Manager>, headers: &HeaderMap) -> Response {
+    if !host_ok(headers) || matches!(caller(headers), Caller::Web) {
         return StatusCode::FORBIDDEN.into_response();
     }
     mgr.focus_requested.store(true, Ordering::Relaxed);
     mgr.request_repaint();
-    reply(StatusCode::OK, json!({ "app": "slipstream", "ok": true }), &headers)
+    reply(StatusCode::OK, json!({ "app": app_id, "ok": true }), headers)
 }
 
 async fn fallback(method: Method, headers: HeaderMap) -> Response {
@@ -207,9 +229,13 @@ pub async fn serve(listener: std::net::TcpListener, mgr: Arc<Manager>) {
     let app = Router::new()
         // POST as well: Chrome only attaches the Origin header (which identifies the extension)
         // to non-GET requests coming from a service worker.
-        .route("/v1/ping", get(ping).post(ping))
+        .route("/v2/ping", get(ping).post(ping))
+        .route("/v2/download", post(download))
+        .route("/v2/focus", post(focus))
+        // The routes of the extension from before the rename (see LEGACY_APP_ID).
+        .route("/v1/ping", get(ping_legacy).post(ping_legacy))
         .route("/v1/download", post(download))
-        .route("/v1/focus", post(focus))
+        .route("/v1/focus", post(focus_legacy))
         .fallback(fallback)
         .with_state(mgr.clone());
     if let Err(e) = axum::serve(listener, app).await {
@@ -222,6 +248,11 @@ pub async fn serve(listener: std::net::TcpListener, mgr: Arc<Manager>) {
 /// If another copy of the app already owns the port, ask it to show its window.
 /// Returns true when that worked (the caller should then exit).
 pub fn poke_running_instance(port: u16) -> bool {
+    // A copy from before the rename answers on /v1 under its old name.
+    poke(port, "/v2/focus", APP_ID) || poke(port, "/v1/focus", LEGACY_APP_ID)
+}
+
+fn poke(port: u16, path: &str, app_id: &str) -> bool {
     let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
     let Ok(mut stream) = std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(800)) else {
         return false;
@@ -229,11 +260,11 @@ pub fn poke_running_instance(port: u16) -> bool {
     let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(1500)));
     let request =
-        format!("POST /v1/focus HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        format!("POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
     if stream.write_all(request.as_bytes()).is_err() {
         return false;
     }
     let mut response = String::new();
     let _ = stream.read_to_string(&mut response);
-    response.contains("\"slipstream\"")
+    response.contains(&format!("\"{app_id}\""))
 }

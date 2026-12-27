@@ -1,4 +1,4 @@
-//! Slipstream — a fast, multi-connection download manager with a Chrome extension.
+//! Downdraft — a fast, multi-connection download manager with a Chrome extension.
 
 // Release builds of the desktop app have no console window on Windows.
 #![cfg_attr(all(windows, feature = "gui", not(debug_assertions)), windows_subsystem = "windows")]
@@ -37,6 +37,8 @@ fn main() {
         std::process::exit(cli(&args[pos + 1..]));
     }
 
+    // Before anything is written to the data folder: bring the old name's files across.
+    let carried_over = config::migrate_legacy_data();
     applog::init();
     applog::line(format!(
         "---- {} {} starting ({} {}, pid {}, args {:?})",
@@ -48,12 +50,23 @@ fn main() {
         args
     ));
 
+    if let Some(what) = carried_over {
+        applog::line(format!("carried over {what}"));
+        if config::migrate_legacy_autostart() {
+            applog::line("start with Windows now points at this program");
+        }
+    }
+    #[cfg(feature = "gui")]
+    for folder in ui::refresh_exported_extension() {
+        applog::line(format!("browser extension in {} updated to this version", folder.display()));
+    }
+
     let settings = Arc::new(RwLock::new(config::load()));
-    let rt = match tokio::runtime::Builder::new_multi_thread().enable_all().thread_name("slipstream-io").build() {
+    let rt = match tokio::runtime::Builder::new_multi_thread().enable_all().thread_name("downdraft-io").build() {
         Ok(rt) => rt,
         Err(error) => {
             applog::line(format!("could not start the async runtime: {error}"));
-            applog::fatal_dialog(&format!("Slipstream could not start its network engine:\n\n{error}"));
+            applog::fatal_dialog(&format!("Downdraft could not start its network engine:\n\n{error}"));
             std::process::exit(1);
         }
     };
@@ -107,10 +120,10 @@ fn print_help() {
         "{name} {version} — fast multi-connection download manager
 
 USAGE:
-    slipstream                      open the app
-    slipstream --minimized          open minimized (used by \"start with Windows\")
-    slipstream --headless           run the engine and browser bridge without a window
-    slipstream --cli <URL> [opts]   download one file in the terminal and exit
+    downdraft                      open the app
+    downdraft --minimized          open minimized (used by \"start with Windows\")
+    downdraft --headless           run the engine and browser bridge without a window
+    downdraft --cli <URL> [opts]   download one file in the terminal and exit
 
 CLI OPTIONS:
     -o, --dir <FOLDER>          where to save (default: current folder)
@@ -122,7 +135,7 @@ CLI OPTIONS:
     );
 }
 
-/// `slipstream --cli <URL> …` — one download in the terminal. Returns the process exit code.
+/// `downdraft --cli <URL> …` — one download in the terminal. Returns the process exit code.
 fn cli(args: &[String]) -> i32 {
     let mut url = None;
     let mut dir = PathBuf::from(".");
@@ -144,7 +157,7 @@ fn cli(args: &[String]) -> i32 {
         }
     }
     let Some(url) = url else {
-        eprintln!("Missing URL. Try: slipstream --cli https://example.com/file.zip");
+        eprintln!("Missing URL. Try: downdraft --cli https://example.com/file.zip");
         return 2;
     };
     if !util::looks_like_url(&url) {

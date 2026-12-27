@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-pub const APP_NAME: &str = "Slipstream";
+pub const APP_NAME: &str = "Downdraft";
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DEFAULT_PORT: u16 = 47615;
 
@@ -92,7 +92,7 @@ pub const DEFAULT_USER_AGENT: &str =
 pub type SharedSettings = Arc<RwLock<Settings>>;
 
 pub fn data_dir() -> PathBuf {
-    if let Ok(custom) = std::env::var("SLIPSTREAM_DATA_DIR") {
+    if let Ok(custom) = std::env::var("DOWNDRAFT_DATA_DIR") {
         if !custom.is_empty() {
             return PathBuf::from(custom);
         }
@@ -101,6 +101,45 @@ pub fn data_dir() -> PathBuf {
         .or_else(dirs::home_dir)
         .unwrap_or_else(|| PathBuf::from("."))
         .join(APP_NAME)
+}
+
+/// Until 1.1 the app was called Slipstream and kept its data in a folder of that name.
+const LEGACY_NAME: &str = "Slipstream";
+
+/// The previous name's data folder, if this computer has one.
+pub fn legacy_data_dir() -> Option<PathBuf> {
+    if std::env::var_os("DOWNDRAFT_DATA_DIR").is_some_and(|v| !v.is_empty()) {
+        return None; // an explicit data folder is used as it is
+    }
+    let dir = dirs::config_dir().or_else(dirs::home_dir)?.join(LEGACY_NAME);
+    dir.is_dir().then_some(dir)
+}
+
+/// Brings settings and the download list over from the Slipstream folder, once.
+/// A browser extension exported there is left alone: Chrome keeps loading it from that path.
+/// Returns what was moved, for the log.
+pub fn migrate_legacy_data() -> Option<String> {
+    let old = legacy_data_dir()?;
+    let new = data_dir();
+    std::fs::create_dir_all(&new).ok()?;
+    let mut moved = Vec::new();
+    for name in ["settings.json", "downloads.json", "renderer.txt"] {
+        let (from, to) = (old.join(name), new.join(name));
+        if !from.is_file() || to.exists() {
+            continue;
+        }
+        let done =
+            std::fs::rename(&from, &to).is_ok() || (std::fs::copy(&from, &to).is_ok() && std::fs::remove_file(&from).is_ok());
+        if done {
+            moved.push(name);
+        }
+    }
+    // Files that only made sense under the old name.
+    for name in ["slipstream.log", "last-error.txt", "window-starting", "settings.tmp", "downloads.tmp"] {
+        let _ = std::fs::remove_file(old.join(name));
+    }
+    let _ = std::fs::remove_dir(&old); // succeeds only if nothing (no exported extension) is left
+    (!moved.is_empty()).then(|| format!("{} from {}", moved.join(", "), old.display()))
 }
 
 fn settings_path() -> PathBuf {
@@ -146,7 +185,9 @@ mod autostart_impl {
     use std::process::{Command, Stdio};
 
     const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-    const VALUE: &str = "Slipstream";
+    const VALUE: &str = "Downdraft";
+    /// The entry the app made while it was still called Slipstream.
+    const LEGACY_VALUE: &str = "Slipstream";
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     fn reg() -> Command {
@@ -164,6 +205,16 @@ mod autostart_impl {
             .status()
             .map(|s| s.success())
             .unwrap_or(false)
+    }
+
+    /// If "start with Windows" was switched on under the old name, point it at this program.
+    pub fn migrate_legacy() -> bool {
+        let had = reg().args(["query", RUN_KEY, "/v", LEGACY_VALUE]).status().map(|s| s.success()).unwrap_or(false);
+        if had {
+            let _ = reg().args(["delete", RUN_KEY, "/v", LEGACY_VALUE, "/f"]).status();
+            return set(true);
+        }
+        false
     }
 
     pub fn set(enabled: bool) -> bool {
@@ -193,6 +244,9 @@ mod autostart_impl {
     pub fn set(_enabled: bool) -> bool {
         false
     }
+    pub fn migrate_legacy() -> bool {
+        false
+    }
 }
 
 pub const AUTOSTART_SUPPORTED: bool = cfg!(windows);
@@ -203,4 +257,9 @@ pub fn autostart_enabled() -> bool {
 
 pub fn set_autostart(enabled: bool) -> bool {
     autostart_impl::set(enabled)
+}
+
+/// Carries a "start with Windows" choice made under the old name over to this program.
+pub fn migrate_legacy_autostart() -> bool {
+    autostart_impl::migrate_legacy()
 }

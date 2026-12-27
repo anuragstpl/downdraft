@@ -1,8 +1,8 @@
 [package]
-name = "slipstream"
-version = "1.0.1"
+name = "downdraft"
+version = "1.1.0"
 edition = "2021"
-description = "Slipstream — a fast, multi-connection download manager with a Chrome extension"
+description = "Downdraft — a fast, multi-connection download manager with a Chrome extension"
 license = "MIT"
 
 [features]

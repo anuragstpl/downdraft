@@ -8,8 +8,8 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut res = winresource::WindowsResource::new();
         res.set_icon("assets/icon.ico");
-        res.set("ProductName", "Slipstream");
-        res.set("FileDescription", "Slipstream download manager");
+        res.set("ProductName", "Downdraft");
+        res.set("FileDescription", "Downdraft download manager");
         if let Err(error) = res.compile() {
             println!("cargo:warning=Windows icon not embedded: {error}");
         }

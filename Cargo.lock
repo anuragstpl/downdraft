@@ -831,6 +831,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
+name = "downdraft"
+version = "1.1.0"
+dependencies = [
+ "arboard",
+ "axum",
+ "bytes",
+ "dirs",
+ "eframe",
+ "egui-phosphor",
+ "futures-util",
+ "open",
+ "parking_lot 0.13.0",
+ "percent-encoding",
+ "reqwest",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-util",
+ "url",
+ "winresource",
+]
+
+[[package]]
 name = "dpi"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3428,30 +3452,6 @@ name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
-
-[[package]]
-name = "slipstream"
-version = "1.0.1"
-dependencies = [
- "arboard",
- "axum",
- "bytes",
- "dirs",
- "eframe",
- "egui-phosphor",
- "futures-util",
- "open",
- "parking_lot 0.13.0",
- "percent-encoding",
- "reqwest",
- "rfd",
- "serde",
- "serde_json",
- "tokio",
- "tokio-util",
- "url",
- "winresource",
-]
 
 [[package]]
 name = "slotmap"

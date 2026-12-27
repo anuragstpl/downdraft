@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Slipstream Download Accelerator",
-  "short_name": "Slipstream",
-  "version": "1.0.0",
-  "description": "Hands your downloads to the Slipstream desktop app, which fetches them over many connections at once.",
+  "name": "Downdraft Download Accelerator",
+  "short_name": "Downdraft",
+  "version": "1.1.0",
+  "description": "Hands your downloads to the Downdraft desktop app, which fetches them over many connections at once.",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSASzvsWXiXeI1WlrLnshhVqwwPF5jjgGdlv2EKMdg1+MTyGAm9MAQtTOIVzpE/+HcvgBxoKJNbV4s17kwZO5lp+WTgnFR5WPzzEIwk07qWeOq/eFtvLvrLFtMJ1D4DYvQBsiSmlC171xcZiOMOVp7FjkeRTTBkbJKA+B6LRMBxTcbuB+eKoAMtroTNQEZyrBBrprS8Rq9hYI1cuniNVZRr4m73M52BjmcsHmgsIMb8pE+dsCuLk6OVHQkeNDLkdl1JEgODUt3IuzGKDSBt4+z4fgDYB2pK29kWdiqIlh0O7SzGJLqIpZaJJZK1Pf5xd+blT3PxStYtpl4e08AlBQwIDAQAB",
   "permissions": ["downloads", "cookies", "contextMenus", "storage", "alarms"],
@@ -13,7 +13,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Slipstream",
+    "default_title": "Downdraft",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/16.png",

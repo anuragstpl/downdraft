@@ -16,7 +16,7 @@ async function refreshStatus(port) {
     document.querySelector("details").open = true;
   } else {
     dot.classList.add("ok");
-    status.textContent = `Connected to Slipstream ${state.version}`;
+    status.textContent = `Connected to Downdraft ${state.version}`;
   }
   $("send").disabled = !state.running || !state.paired;
   showAppState(state);
@@ -56,7 +56,7 @@ async function init() {
     $("send").disabled = false;
     if (result && result.ok) {
       note.className = "note ok";
-      note.textContent = "Sent to Slipstream.";
+      note.textContent = "Sent to Downdraft.";
       $("url").value = "";
     } else {
       note.className = "note bad";

@@ -1,7 +1,7 @@
-// End-to-end check of the Chrome extension against a running Slipstream app.
+// End-to-end check of the Chrome extension against a running Downdraft app.
 //
 //   python3 tools/test_server.py &
-//   SLIPSTREAM_DATA_DIR=/tmp/ss-e2e ./target/debug/slipstream --headless &
+//   DOWNDRAFT_DATA_DIR=/tmp/ss-e2e ./target/debug/downdraft --headless &
 //   NODE_PATH=$(npm root -g) xvfb-run -a node tools/e2e_extension.mjs /tmp/dl-e2e
 //
 // Needs Playwright (npm i -g playwright) with its Chromium build.
@@ -42,13 +42,13 @@ try {
   // 1. The service worker can reach the app on 127.0.0.1.
   const ping = await worker.evaluate(async () => {
     try {
-      const res = await fetch("http://127.0.0.1:47615/v1/ping", { method: "POST", cache: "no-store" });
+      const res = await fetch("http://127.0.0.1:47615/v2/ping", { method: "POST", cache: "no-store" });
       return await res.json();
     } catch (e) {
       return { error: String(e) };
     }
   });
-  check(ping.app === "slipstream" && ping.paired === true, "service worker reaches the app and is paired", JSON.stringify(ping));
+  check(ping.app === "downdraft" && ping.paired === true, "service worker reaches the app and is paired", JSON.stringify(ping));
 
   // 2. Popup renders and reports the connection.
   const popup = await context.newPage();
@@ -58,7 +58,7 @@ try {
     timeout: 5000,
   });
   const status = await popup.textContent("#status");
-  check(/Connected to Slipstream/.test(status), "popup shows the connection", status);
+  check(/Connected to Downdraft/.test(status), "popup shows the connection", status);
   await popup.screenshot({ path: path.join(shots, "popup.png") });
 
   // 3. A click on a download link is caught and handed to the app.

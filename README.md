@@ -1,8 +1,10 @@
-# Slipstream
+# Downdraft
 
 A fast download manager written in Rust, with a Chrome extension that catches downloads in the browser and hands them to the app.
 
-![Slipstream](docs/screenshot.png)
+![Downdraft](docs/screenshot.png)
+
+_Downdraft was called Slipstream until version 1.1. Installing 1.1 over it carries the settings and the download list across, removes the old program, and keeps an already loaded browser extension working._
 
 ## What it does
 
@@ -24,11 +26,11 @@ You need [Rust](https://rustup.rs) (stable). On Windows that includes the Visual
 cargo run --release
 ```
 
-The first build takes a few minutes. The finished program is `target/release/slipstream` (`slipstream.exe` on Windows) and needs nothing else next to it: fonts, icons and the browser extension are inside the executable.
+The first build takes a few minutes. The finished program is `target/release/downdraft` (`downdraft.exe` on Windows) and needs nothing else next to it: fonts, icons and the browser extension are inside the executable.
 
 ### Install on Windows
 
-Double-click `install.cmd`. It builds the app, copies it to `%LOCALAPPDATA%\Programs\Slipstream`, adds a Start menu shortcut and starts it. No administrator rights are needed; what it did is written to `install-log.txt`. `uninstall.cmd` removes it again.
+Double-click `install.cmd`. It builds the app, copies it to `%LOCALAPPDATA%\Programs\Downdraft`, adds a Start menu shortcut and starts it. No administrator rights are needed; what it did is written to `install-log.txt`. `uninstall.cmd` removes it again.
 
 ### Connect Chrome
 
@@ -46,7 +48,7 @@ The extension's popup shows whether the app is reachable, lets you switch catchi
 |---|---|
 | Add a link | **Add download**, `Ctrl+N`, or just `Ctrl+V` in the window with a link on the clipboard |
 | Several links | One per line in the Add dialog |
-| From the browser | Download as usual, or right-click a link → **Download link with Slipstream** |
+| From the browser | Download as usual, or right-click a link → **Download link with Downdraft** |
 | Pause / resume | Buttons on each row, `Space` for the selected row, or the two buttons in the top bar for everything |
 | Details | Click a row: link, target file, connections, average speed and a speed graph |
 | Remove | `×` on the row or `Delete`; finished files stay on disk unless you tick the box |
@@ -62,9 +64,9 @@ The extension's popup shows whether the app is reachable, lets you switch catchi
 ### Command line
 
 ```
-slipstream --cli <URL> [-o FOLDER] [-n NAME] [-c CONNECTIONS] [--limit KB/s]
-slipstream --headless        # engine + browser bridge, no window
-slipstream --minimized       # what "Start with Windows" uses
+downdraft --cli <URL> [-o FOLDER] [-n NAME] [-c CONNECTIONS] [--limit KB/s]
+downdraft --headless        # engine + browser bridge, no window
+downdraft --minimized       # what "Start with Windows" uses
 ```
 
 `cargo build --release --no-default-features` builds a small command-line-only binary without the window.
@@ -89,7 +91,7 @@ Session cookies are kept on disk only while a download is unfinished, so it can 
 ```
 src/
   main.rs            entry point: window, --headless, --cli
-  applog.rs          slipstream.log: start-up steps and crash reasons
+  applog.rs          downdraft.log: start-up steps and crash reasons
   native_crash.rs    Windows: records native crashes (driver faults) in the log
   config.rs          settings, data folder, start with Windows
   bridge.rs          local HTTP bridge for the extension
@@ -128,10 +130,10 @@ cargo test --no-default-features -- --ignored --test-threads 1    # engine again
 
 ## Troubleshooting
 
-- **The window does not open.** Every start writes a few lines to `slipstream.log` in the data folder, and a crash leaves its reason there. On Windows the window is drawn with Direct3D 12 only; Vulkan is deliberately not probed, because an outdated Vulkan driver can take the app down before its window exists. If Direct3D fails, or a start dies before the window is up, the app switches to OpenGL by itself (at the latest on the next start) and remembers that in `renderer.txt`; delete that file to start over. `SLIPSTREAM_RENDERER=wgpu` or `glow` forces one. On Windows, `diagnose.cmd` collects the process, port and crash-log details into `diagnose-log.txt`.
+- **The window does not open.** Every start writes a few lines to `downdraft.log` in the data folder, and a crash leaves its reason there. On Windows the window is drawn with Direct3D 12 only; Vulkan is deliberately not probed, because an outdated Vulkan driver can take the app down before its window exists. If Direct3D fails, or a start dies before the window is up, the app switches to OpenGL by itself (at the latest on the next start) and remembers that in `renderer.txt`; delete that file to start over. `DOWNDRAFT_RENDERER=wgpu` or `glow` forces one. On Windows, `diagnose.cmd` collects the process, port and crash-log details into `diagnose-log.txt`.
 - **The extension says "App not running".** Start the app, and check that the port in the popup (Advanced) matches **Settings → Browser**.
 - **"Not paired".** The extension was loaded with a different ID. Copy the ID from the popup (Advanced) into **Settings → Browser → Trusted extension IDs**.
-- **Data folder.** `%APPDATA%\Slipstream` on Windows, `~/.config/Slipstream` on Linux, `~/Library/Application Support/Slipstream` on macOS. Open it from **Settings → About**.
+- **Data folder.** `%APPDATA%\Downdraft` on Windows, `~/.config/Downdraft` on Linux, `~/Library/Application Support/Downdraft` on macOS. Open it from **Settings → About**.
 
 ## Licence
 

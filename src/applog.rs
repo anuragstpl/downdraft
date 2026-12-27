@@ -16,7 +16,7 @@ static LOCK: Mutex<()> = Mutex::new(());
 static DIALOG_SHOWN: AtomicBool = AtomicBool::new(false);
 
 pub fn path() -> PathBuf {
-    config::data_dir().join("slipstream.log")
+    config::data_dir().join("downdraft.log")
 }
 
 /// Trim an overgrown log and make panics leave a message behind. Call once, early.
@@ -35,7 +35,7 @@ pub fn init() {
         // A crash on the main thread takes the window with it; say why instead of vanishing.
         if name == "main" && !DIALOG_SHOWN.swap(true, Ordering::SeqCst) {
             fatal_dialog(&format!(
-                "Slipstream ran into a problem and has to close.\n\n{info}\n\nDetails were saved to:\n{}",
+                "Downdraft ran into a problem and has to close.\n\n{info}\n\nDetails were saved to:\n{}",
                 path().display()
             ));
         }
@@ -118,14 +118,14 @@ mod tests {
 
     #[test]
     fn a_crash_leaves_its_reason_in_the_log() {
-        let dir = std::env::temp_dir().join(format!("slipstream-log-test-{}", std::process::id()));
-        std::env::set_var("SLIPSTREAM_DATA_DIR", &dir);
+        let dir = std::env::temp_dir().join(format!("downdraft-log-test-{}", std::process::id()));
+        std::env::set_var("DOWNDRAFT_DATA_DIR", &dir);
         super::init();
         let worker = std::thread::Builder::new().name("worker".into()).spawn(|| panic!("boom for the log")).unwrap();
         assert!(worker.join().is_err());
         let _ = std::panic::take_hook();
         let text = std::fs::read_to_string(super::path()).unwrap();
-        std::env::remove_var("SLIPSTREAM_DATA_DIR");
+        std::env::remove_var("DOWNDRAFT_DATA_DIR");
         let _ = std::fs::remove_dir_all(&dir);
         assert!(text.contains("CRASH in thread 'worker'"), "{text}");
         assert!(text.contains("boom for the log"), "{text}");

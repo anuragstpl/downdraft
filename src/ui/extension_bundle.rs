@@ -21,6 +21,11 @@ const FILES: &[(&str, &[u8])] = &[
 /// Write the extension next to the app's settings and return the folder to load in Chrome.
 pub fn export() -> std::io::Result<PathBuf> {
     let dir = config::data_dir().join("extension");
+    write_to(&dir)?;
+    Ok(dir)
+}
+
+fn write_to(dir: &std::path::Path) -> std::io::Result<()> {
     for (name, bytes) in FILES {
         let path = dir.join(name);
         if let Some(parent) = path.parent() {
@@ -28,5 +33,23 @@ pub fn export() -> std::io::Result<PathBuf> {
         }
         std::fs::write(path, bytes)?;
     }
-    Ok(dir)
+    Ok(())
+}
+
+/// Bring extension folders that were exported earlier up to date with this version of the app.
+/// Chrome loads an unpacked extension from its folder, so it picks the new files up the next
+/// time the browser starts. That includes a folder exported under the app's previous name:
+/// Chrome still points at it, so it is refreshed in place rather than moved.
+/// Returns the folders that were updated.
+pub fn refresh_exported() -> Vec<PathBuf> {
+    let bundled_manifest = FILES.iter().find(|(name, _)| *name == "manifest.json").map(|(_, bytes)| *bytes);
+    let mut updated = Vec::new();
+    let folders = [Some(config::data_dir()), config::legacy_data_dir()];
+    for dir in folders.into_iter().flatten().map(|d| d.join("extension")) {
+        let Ok(current) = std::fs::read(dir.join("manifest.json")) else { continue };
+        if Some(current.as_slice()) != bundled_manifest && write_to(&dir).is_ok() {
+            updated.push(dir);
+        }
+    }
+    updated
 }
