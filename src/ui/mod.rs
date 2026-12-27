@@ -24,6 +24,8 @@ const SIDE_W: f32 = 228.0;
 const TOP_H: f32 = 74.0;
 /// After this many painted frames the start counts as successful.
 const WINDOW_UP_FRAME: u32 = 3;
+/// Width of the Play / Open button on a finished download.
+const OPEN_BUTTON_W: f32 = 84.0;
 
 /// How the window is drawn. Either one looks the same; they differ in which graphics driver
 /// path they exercise, so one can work on a machine where the other does not.
@@ -725,7 +727,15 @@ impl App {
         };
         let r_remove = slot(&mut x);
         let r_folder = slot(&mut x);
-        let r_main = slot(&mut x);
+        // A finished file gets a labelled Play / Open button: it is what people come back for.
+        let (open_icon, open_label) = open_action(s.category);
+        let r_main = if done {
+            let r = Rect::from_min_size(pos2(x - OPEN_BUTTON_W, cy - 16.0), vec2(OPEN_BUTTON_W, 32.0));
+            x -= OPEN_BUTTON_W + 4.0;
+            r
+        } else {
+            slot(&mut x)
+        };
         let dir_for_reveal = s.dir.clone();
         if widgets::icon_button(ui, r_remove, id.with("rm"), ph::X, if done { "Remove from list" } else { "Cancel and remove" }, theme::ROSE)
             .clicked()
@@ -737,7 +747,11 @@ impl App {
         }
         match s.status {
             Status::Completed => {
-                if widgets::icon_button(ui, r_main, id.with("open"), ph::ARROW_SQUARE_OUT, "Open file", theme::BLUE).clicked() {
+                let tip = if open_label == "Play" { "Play this file" } else { "Open this file" };
+                if widgets::primary_button_at(ui, r_main, id.with("open"), &self.tex, Some(open_icon), open_label)
+                    .on_hover_text(tip)
+                    .clicked()
+                {
                     if let Some(p) = &s.path {
                         actions.push(Action::Open(p.clone()));
                     }
@@ -851,14 +865,19 @@ impl App {
             self.card_details(ui, &p, details, s, id, actions);
         }
 
-        if resp.clicked() {
+        if resp.double_clicked() && done {
+            // Double-click a finished download to play or open it.
+            if let Some(p) = &s.path {
+                actions.push(Action::Open(p.clone()));
+            }
+        } else if resp.clicked() {
             actions.push(Action::Select(s.id));
         }
         resp.context_menu(|ui| {
             ui.set_width(204.0);
             ui.spacing_mut().item_spacing.y = 2.0;
             if done {
-                if widgets::menu_item(ui, ph::ARROW_SQUARE_OUT, "Open file", theme::BLUE) {
+                if widgets::menu_item(ui, open_icon, open_label, theme::BLUE) {
                     if let Some(p) = &s.path {
                         actions.push(Action::Open(p.clone()));
                     }
@@ -1180,6 +1199,14 @@ fn graphics_description(frame: &eframe::Frame) -> String {
         return format!("glow, OpenGL {version}, {renderer}");
     }
     "unknown renderer".to_string()
+}
+
+/// What the button on a finished download says: films and music are played, the rest is opened.
+fn open_action(c: Category) -> (&'static str, &'static str) {
+    match c {
+        Category::Video | Category::Audio => (ph::PLAY, "Play"),
+        _ => (ph::ARROW_SQUARE_OUT, "Open"),
+    }
 }
 
 fn category_style(c: Category) -> (&'static str, Color32) {

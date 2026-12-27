@@ -119,7 +119,11 @@ fn ping_as(app_id: &str, mgr: &Arc<Manager>, headers: &HeaderMap) -> Response {
         let paired = extension_allowed(mgr, &id);
         body["paired"] = json!(paired);
         if paired {
-            mgr.bridge.lock().last_seen = Some(Instant::now());
+            let first = mgr.bridge.lock().last_seen.replace(Instant::now()).is_none();
+            if first {
+                let which = if app_id == LEGACY_APP_ID { "still the version from before the rename" } else { "current version" };
+                crate::applog::line(format!("browser extension {id} connected ({which})"));
+            }
             mgr.request_repaint();
         }
     }
