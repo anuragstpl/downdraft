@@ -43,4 +43,4 @@ If this policy changes, the new version is published at the same address with a 
 
 ## Contact
 
-[[CONTACT EMAIL]]
+anuraginsg@gmail.com

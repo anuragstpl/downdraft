@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downdraft: Chrome Web Store submission</title>
+<style>
+  :root { --ink:#111827; --dim:#5b6478; --line:#e3e6ef; --bg:#f6f7fb; --accent:#ff7a4d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:36px 24px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .lead { color:var(--dim); margin:0 0 28px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px 24px; margin:0 0 18px; }
+  h2 { font-size:18px; margin:0 0 14px; display:flex; align-items:center; gap:10px; }
+  h2 span { width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-size:14px;
+            display:inline-flex; align-items:center; justify-content:center; }
+  .note { color:var(--dim); margin:0 0 14px; }
+  .note b { color:var(--ink); }
+  a { color:#4f46e5; }
+  .field { margin:0 0 14px; }
+  .label { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:13.5px; margin:0 0 6px; }
+  button { font:600 12.5px system-ui,sans-serif; color:#312e81; background:linear-gradient(90deg,#dbeafe,#ede9fe);
+           border:1px solid #c7d2fe; border-radius:9px; padding:6px 14px; cursor:pointer; }
+  button:hover { border-color:#818cf8; }
+  button.done { background:#dcfce7; border-color:#86efac; color:#166534; }
+  pre.value { margin:0; padding:11px 13px; background:var(--bg); border:1px solid var(--line); border-radius:10px;
+              white-space:pre-wrap; word-break:break-word; font:13px/1.5 ui-monospace,Consolas,monospace; }
+  pre.big { max-height:260px; overflow:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Downdraft: Chrome Web Store submission</h1>
+  <p class="lead">Work from top to bottom. Each Copy button puts that field on the clipboard, ready to paste into the dashboard.</p>
+  <section><h2><span>1</span>Upload the package</h2><p class="note">In the <a href="https://chrome.google.com/webstore/devconsole" target="_blank">developer dashboard</a> press <b>New item</b> and choose this file. In the file window you can paste the path into the "File name" box.</p><div class="field"><div class="label">Package<button data-path="dist\downdraft-extension-1.1.0.zip">Copy file path</button></div><pre class="value file" data-show="dist\downdraft-extension-1.1.0.zip">dist\downdraft-extension-1.1.0.zip</pre></div><p class="note">The dashboard now shows the item's <b>ID</b> (32 letters). Keep it: the desktop app has to trust that ID before the store version can talk to it.</p></section><section><h2><span>2</span>Store listing</h2><p class="note">Title and summary are filled in from the package: <b>Downdraft Download Accelerator</b>.</p><div class="field"><div class="label">Description<button data-copy="v1">Copy</button></div><pre class="value big" id="v1">Downdraft sends the downloads you start in Chrome to the Downdraft desktop app. The app fetches each file over several connections at once and joins the parts on disk, so large files usually arrive several times faster, and an interrupted download continues where it stopped instead of starting over.
+
+HOW IT WORKS
+• Click a download link as usual. The extension hands the file to the Downdraft app and removes the copy from Chrome&#x27;s download bar.
+• If the app is not running, or it cannot fetch the file, the download simply stays in Chrome. Nothing is lost.
+• Right-click a link, image, video or audio file and choose &quot;Download with Downdraft&quot; to send one file by hand.
+• The toolbar button shows whether the app is connected. From there you can pause catching, set a minimum file size, and list file types that should stay in Chrome.
+
+THIS EXTENSION NEEDS THE DESKTOP APP
+The extension does not download anything itself. It is the browser half of Downdraft, a download manager for your computer. Get the app here:
+https://github.com/anuragstpl/downdraft/releases/latest
+
+PRIVACY
+• The extension talks only to the Downdraft app on your own computer (127.0.0.1). There is no server, no account, no analytics and no advertising.
+• For each download it gives the app the link, the page the link was on, the file name, type and size, and the cookies of the site the file comes from, so that downloads which need you to be signed in still work.
+• The app uses those cookies only to fetch that one file and forgets them when the download has finished.
+• Nothing is sent to the developer or to anyone else.</pre></div><p class="note">Category: <b>Tools</b> &nbsp;·&nbsp; Language: <b>English</b></p><div class="field"><div class="label">Store icon (128×128)<button data-path="images\store-icon-128.png">Copy file path</button></div><pre class="value file" data-show="images\store-icon-128.png">images\store-icon-128.png</pre></div><div class="field"><div class="label">Screenshot 1 (1280×800)<button data-path="images\screenshot-1-app-1280x800.png">Copy file path</button></div><pre class="value file" data-show="images\screenshot-1-app-1280x800.png">images\screenshot-1-app-1280x800.png</pre></div><div class="field"><div class="label">Screenshot 2 (1280×800)<button data-path="images\screenshot-2-popup-1280x800.png">Copy file path</button></div><pre class="value file" data-show="images\screenshot-2-popup-1280x800.png">images\screenshot-2-popup-1280x800.png</pre></div><div class="field"><div class="label">Small promo tile (440×280)<button data-path="images\promo-small-440x280.png">Copy file path</button></div><pre class="value file" data-show="images\promo-small-440x280.png">images\promo-small-440x280.png</pre></div><div class="field"><div class="label">Homepage URL<button data-copy="v2">Copy</button></div><pre class="value" id="v2">https://github.com/anuragstpl/downdraft</pre></div><div class="field"><div class="label">Support URL<button data-copy="v3">Copy</button></div><pre class="value" id="v3">https://github.com/anuragstpl/downdraft/issues</pre></div></section><section><h2><span>3</span>Privacy practices</h2><div class="field"><div class="label">Single purpose<button data-copy="v4">Copy</button></div><pre class="value" id="v4">Hands downloads started in Chrome to the Downdraft desktop download manager running on the same computer, which fetches each file over multiple connections.</pre></div><div class="field"><div class="label">Justification: downloads<button data-copy="v5">Copy</button></div><pre class="value" id="v5">Needed to notice when a download starts, read its address, file name, type and size, and to cancel and remove Chrome&#x27;s own copy once the desktop app has confirmed it can fetch the same file. Also used to start a normal Chrome download as a fallback when the app is not available.</pre></div><div class="field"><div class="label">Justification: cookies<button data-copy="v6">Copy</button></div><pre class="value" id="v6">Many files can only be fetched while signed in. The extension reads the cookies for the address of the file being downloaded and passes them to the Downdraft app on the same computer (127.0.0.1) so the app can fetch that file. The extension does not store cookies and never sends them anywhere else.</pre></div><div class="field"><div class="label">Justification: contextMenus<button data-copy="v7">Copy</button></div><pre class="value" id="v7">Adds &quot;Download link with Downdraft&quot; and &quot;Download with Downdraft&quot; to the right-click menu of links, images, video and audio.</pre></div><div class="field"><div class="label">Justification: storage<button data-copy="v8">Copy</button></div><pre class="value" id="v8">Saves the user&#x27;s own settings (catching on/off, minimum file size, file types to skip, the app&#x27;s port) and the result of the most recent hand-over, which the popup shows.</pre></div><div class="field"><div class="label">Justification: alarms<button data-copy="v9">Copy</button></div><pre class="value" id="v9">Once a minute, checks whether the desktop app is running so the toolbar icon is in colour while it is and grey while it is not. A service worker cannot keep a timer alive otherwise.</pre></div><div class="field"><div class="label">Justification: Host permission (&lt;all_urls&gt;)<button data-copy="v10">Copy</button></div><pre class="value" id="v10">A download can come from any site, and chrome.cookies.getAll only returns cookies for hosts the extension has access to. Access to all URLs is therefore needed to read the cookies of the file&#x27;s site. It also lets the extension reach the app at http://127.0.0.1. The extension injects no scripts and reads no page content.</pre></div><p class="note">Are you using remote code? <b>No, I am not using remote code.</b></p><p class="note">Data usage: tick <b>Authentication information</b> and <b>Web history</b>. Then tick the three certifications at the bottom. They are your declarations as the publisher, so read them first.</p><div class="field"><div class="label">Privacy policy URL<button data-copy="v11">Copy</button></div><pre class="value" id="v11">https://github.com/anuragstpl/downdraft/blob/main/PRIVACY.md</pre></div></section><section><h2><span>4</span>Distribution</h2><p class="note">Payments: <b>Free of charge</b> &nbsp;·&nbsp; Visibility: <b>Public</b> &nbsp;·&nbsp; Regions: <b>All regions</b></p></section><section><h2><span>5</span>Test instructions</h2><p class="note">This tab tells the reviewer how to try the extension.</p><div class="field"><div class="label">Additional instructions<button data-copy="v12">Copy</button></div><pre class="value big" id="v12">This extension is the browser half of a desktop download manager and needs the desktop app to do anything.
+
+1. Install the Downdraft app from https://github.com/anuragstpl/downdraft/releases/latest and start it.
+2. In the app, open Settings → Browser and add this extension&#x27;s ID to &quot;Trusted extension IDs&quot; (the ID is shown in the extension popup under Advanced).
+3. Start any file download larger than 1 MB in Chrome. The download leaves Chrome&#x27;s download bar and appears in the Downdraft window.
+
+Without the app running, the popup shows &quot;App not running — downloads stay in Chrome&quot; and Chrome downloads files normally.
+
+No account or login is needed.</pre></div></section><section><h2><span>6</span>Submit</h2><p class="note">Press <b>Save draft</b>, then <b>Submit for review</b>. An extension that reads cookies on all sites gets a longer review than a simple one.</p></section>
+</main>
+<script>
+  // The folder this page sits in, as a Windows path when opened from disk.
+  var folder = decodeURIComponent(location.pathname).replace(/\/[^\/]*$/, "");
+  var windows = /^\/[A-Za-z]:/.test(folder);
+  if (windows) folder = folder.slice(1).replace(/\//g, "\\");
+  function full(relative) {
+    return windows ? folder + "\\" + relative : folder + "/" + relative.replace(/\\/g, "/");
+  }
+  document.querySelectorAll("pre[data-show]").forEach(function (el) {
+    if (location.protocol === "file:") el.textContent = full(el.getAttribute("data-show"));
+  });
+  function copy(text, button) {
+    function done() {
+      var old = button.textContent;
+      button.textContent = "Copied";
+      button.classList.add("done");
+      setTimeout(function () { button.textContent = old; button.classList.remove("done"); }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      done();
+    }
+  }
+  document.querySelectorAll("button[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      copy(document.getElementById(button.getAttribute("data-copy")).textContent, button);
+    });
+  });
+  document.querySelectorAll("button[data-path]").forEach(function (button) {
+    button.addEventListener("click", function () { copy(full(button.getAttribute("data-path")), button); });
+  });
+</script>
+</body>
+</html>

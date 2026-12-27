@@ -19,6 +19,7 @@ async function refreshStatus(port) {
     status.textContent = `Connected to Downdraft ${state.version}`;
   }
   $("send").disabled = !state.running || !state.paired;
+  $("getapp").hidden = state.running;
   showAppState(state);
 }
 

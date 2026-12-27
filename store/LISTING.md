@@ -2,10 +2,7 @@
 
 Everything to paste into the developer dashboard, in the order the dashboard asks for it.
 
-Two things are still open and are marked `[[ ... ]]` below:
-
-- `[[APP DOWNLOAD PAGE]]`: a public page where anyone can get the desktop app. The extension does nothing without the app, and a reviewer has to be able to install it.
-- `[[PRIVACY POLICY URL]]`: a public address for `PRIVACY.md`. The store requires one because the extension reads cookies.
+The quickest way to use this is `store/submit.html`: open it in a browser next to the dashboard and it gives every field below a Copy button.
 
 ## 1. Upload
 
@@ -37,7 +34,7 @@ HOW IT WORKS
 
 THIS EXTENSION NEEDS THE DESKTOP APP
 The extension does not download anything itself. It is the browser half of Downdraft, a download manager for your computer. Get the app here:
-[[APP DOWNLOAD PAGE]]
+https://github.com/anuragstpl/downdraft/releases/latest
 
 PRIVACY
 • The extension talks only to the Downdraft app on your own computer (127.0.0.1). There is no server, no account, no analytics and no advertising.
@@ -54,7 +51,9 @@ PRIVACY
 
 **Small promo tile (440×280):** `store/images/promo-small-440x280.png`
 
-**Homepage URL / Support URL:** `[[APP DOWNLOAD PAGE]]`
+**Homepage URL:** https://github.com/anuragstpl/downdraft
+
+**Support URL:** https://github.com/anuragstpl/downdraft/issues
 
 ## 3. Privacy practices tab
 
@@ -90,7 +89,7 @@ Tick those two, then tick the three certifications, which are true for this exte
 
 These are declarations you make as the publisher, so read them before ticking.
 
-**Privacy policy URL:** `[[PRIVACY POLICY URL]]` (the text is in `store/PRIVACY.md`)
+**Privacy policy URL:** https://github.com/anuragstpl/downdraft/blob/main/PRIVACY.md
 
 ## 4. Distribution tab
 
@@ -103,7 +102,7 @@ These are declarations you make as the publisher, so read them before ticking.
 ```
 This extension is the browser half of a desktop download manager and needs the desktop app to do anything.
 
-1. Install the Downdraft app from [[APP DOWNLOAD PAGE]] and start it.
+1. Install the Downdraft app from https://github.com/anuragstpl/downdraft/releases/latest and start it.
 2. In the app, open Settings → Browser and add this extension's ID to "Trusted extension IDs" (the ID is shown in the extension popup under Advanced).
 3. Start any file download larger than 1 MB in Chrome. The download leaves Chrome's download bar and appears in the Downdraft window.
 

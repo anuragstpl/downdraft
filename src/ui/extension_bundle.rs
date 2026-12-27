@@ -42,12 +42,14 @@ fn write_to(dir: &std::path::Path) -> std::io::Result<()> {
 /// Chrome still points at it, so it is refreshed in place rather than moved.
 /// Returns the folders that were updated.
 pub fn refresh_exported() -> Vec<PathBuf> {
-    let bundled_manifest = FILES.iter().find(|(name, _)| *name == "manifest.json").map(|(_, bytes)| *bytes);
     let mut updated = Vec::new();
     let folders = [Some(config::data_dir()), config::legacy_data_dir()];
     for dir in folders.into_iter().flatten().map(|d| d.join("extension")) {
-        let Ok(current) = std::fs::read(dir.join("manifest.json")) else { continue };
-        if Some(current.as_slice()) != bundled_manifest && write_to(&dir).is_ok() {
+        if !dir.join("manifest.json").is_file() {
+            continue; // nothing was exported here
+        }
+        let stale = FILES.iter().any(|(name, bytes)| std::fs::read(dir.join(name)).map_or(true, |on_disk| on_disk != *bytes));
+        if stale && write_to(&dir).is_ok() {
             updated.push(dir);
         }
     }

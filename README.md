@@ -18,7 +18,15 @@ _Downdraft was called Slipstream until version 1.1. Installing 1.1 over it carri
 
 How much faster it is depends on the server. On servers that throttle each connection the gain is close to linear: the bundled test server caps a connection at 2 MB/s, and the same 64 MB file takes 32 s with 1 connection, 4 s with 8 and 2 s with 16. On a server that already fills your line with one connection, there is nothing left to gain.
 
-## Run it
+## Download
+
+**Windows:** get `Downdraft.exe` from the [latest release](https://github.com/anuragstpl/downdraft/releases/latest) and start it. It is a single file and needs no installation. Windows may ask for confirmation the first time, because the file is not code-signed.
+
+**Linux and macOS:** build it from source, see below.
+
+Then connect Chrome as described under [Connect Chrome](#connect-chrome). What the app and the extension do with your data is in the [privacy policy](PRIVACY.md).
+
+## Run it from source
 
 You need [Rust](https://rustup.rs) (stable). On Windows that includes the Visual Studio C++ build tools rustup asks for.
 
@@ -110,7 +118,7 @@ src/
     theme.rs         colours, fonts, style
 extension/           Chrome extension (Manifest V3)
 assets/logo/         the logo as SVG (full, small, and grey "app not running" versions)
-store/               Chrome Web Store submission: package builder, listing text, privacy policy, images
+store/               Chrome Web Store submission: package builder, listing text, copy-and-paste sheet, images
 tools/
   test_server.py     local server that mimics throttled, flaky and range-less hosts
   e2e_extension.mjs  drives a real Chromium with the extension against the app
