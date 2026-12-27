@@ -1,6 +1,6 @@
 [package]
 name = "slipstream"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Slipstream — a fast, multi-connection download manager with a Chrome extension"
 license = "MIT"
@@ -34,7 +34,8 @@ egui-phosphor = { version = "0.15", optional = true, features = ["regular", "fil
 rfd = { version = "0.18", optional = true }
 arboard = { version = "3", optional = true, default-features = false }
 
-[target.'cfg(windows)'.build-dependencies]
+[build-dependencies]
+# Only does anything when the target is Windows (see build.rs).
 winresource = "0.1"
 
 [profile.release]

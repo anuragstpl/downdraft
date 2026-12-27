@@ -22,8 +22,76 @@ use widgets::{Tone, UV_FULL};
 
 const SIDE_W: f32 = 228.0;
 const TOP_H: f32 = 74.0;
+/// After this many painted frames the start counts as successful.
+const WINDOW_UP_FRAME: u32 = 3;
 
-pub fn run(mgr: Arc<Manager>, minimized: bool) {
+/// How the window is drawn. Either one looks the same; they differ in which graphics driver
+/// path they exercise, so one can work on a machine where the other does not.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Renderer {
+    /// wgpu: Direct3D 12 on Windows, Vulkan or Metal elsewhere.
+    Wgpu,
+    /// glow: OpenGL.
+    Glow,
+}
+
+impl Renderer {
+    fn name(self) -> &'static str {
+        match self {
+            Renderer::Wgpu => "wgpu",
+            Renderer::Glow => "glow",
+        }
+    }
+
+    fn other(self) -> Self {
+        match self {
+            Renderer::Wgpu => Renderer::Glow,
+            Renderer::Glow => Renderer::Wgpu,
+        }
+    }
+
+    fn parse(text: &str) -> Option<Self> {
+        match text.trim().to_ascii_lowercase().as_str() {
+            "wgpu" => Some(Renderer::Wgpu),
+            "glow" | "opengl" | "gl" => Some(Renderer::Glow),
+            _ => None,
+        }
+    }
+}
+
+/// Exists only while a window is being brought up. If a start finds it, the previous start
+/// died before its window appeared (typically inside a graphics driver).
+fn starting_marker() -> PathBuf {
+    config::data_dir().join("window-starting")
+}
+
+/// The renderer that is known to work on this machine, once we had to find out.
+fn renderer_choice() -> PathBuf {
+    config::data_dir().join("renderer.txt")
+}
+
+fn read_renderer(path: &std::path::Path) -> Option<Renderer> {
+    std::fs::read_to_string(path).ok().and_then(|text| Renderer::parse(&text))
+}
+
+fn remember_renderer(renderer: Renderer) {
+    let _ = std::fs::create_dir_all(config::data_dir());
+    let _ = std::fs::write(renderer_choice(), renderer.name());
+}
+
+/// Which renderer to try first, and whether the choice should be written down.
+fn pick_renderer(forced: Option<Renderer>, saved: Option<Renderer>, died_with: Option<Renderer>) -> (Renderer, bool) {
+    if let Some(forced) = forced {
+        return (forced, false);
+    }
+    let preferred = saved.unwrap_or(Renderer::Wgpu);
+    match died_with {
+        Some(failed) if failed == preferred => (preferred.other(), true),
+        _ => (preferred, false),
+    }
+}
+
+fn native_options(renderer: Renderer) -> eframe::NativeOptions {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(config::APP_NAME)
         .with_app_id("slipstream")
@@ -33,31 +101,85 @@ pub fn run(mgr: Arc<Manager>, minimized: bool) {
         viewport = viewport.with_icon(Arc::new(icon));
     }
     let mut options = eframe::NativeOptions { viewport, centered: true, ..Default::default() };
-    // wgpu (DirectX 12 / Vulkan / Metal) is the default; SLIPSTREAM_RENDERER=glow switches to OpenGL
-    // for machines where that works better.
-    if std::env::var("SLIPSTREAM_RENDERER").is_ok_and(|v| v.eq_ignore_ascii_case("glow")) {
-        options.renderer = eframe::Renderer::Glow;
+    match renderer {
+        Renderer::Glow => options.renderer = eframe::Renderer::Glow,
+        Renderer::Wgpu => {
+            options.renderer = eframe::Renderer::Wgpu;
+            if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
+                // A flat 2D window: the integrated GPU is plenty, and on laptops it avoids
+                // waking the discrete one.
+                if std::env::var_os("WGPU_POWER_PREF").is_none() {
+                    setup.power_preference = eframe::wgpu::PowerPreference::LowPower;
+                }
+                // On Windows stay on Direct3D 12. Probing Vulkan and OpenGL as well loads every
+                // driver and overlay hook on the machine, and a broken one takes the app down
+                // before its window exists.
+                #[cfg(windows)]
+                if std::env::var_os("WGPU_BACKEND").is_none() {
+                    setup.instance_descriptor.backends = eframe::wgpu::Backends::DX12;
+                }
+            }
+        }
+    }
+    options
+}
+
+pub fn run(mgr: Arc<Manager>, minimized: bool) {
+    // SLIPSTREAM_RENDERER=wgpu|glow overrides the automatic choice.
+    let forced = std::env::var("SLIPSTREAM_RENDERER").ok().and_then(|v| Renderer::parse(&v));
+    let died_with = read_renderer(&starting_marker());
+    let (first, changed) = pick_renderer(forced, read_renderer(&renderer_choice()), died_with);
+    if changed {
+        crate::applog::line(format!(
+            "the last start never got its window up with {}; using {} from now on",
+            first.other().name(),
+            first.name()
+        ));
+        remember_renderer(first);
     }
 
-    let app_mgr = mgr.clone();
-    let result = eframe::run_native(
-        config::APP_NAME,
-        options,
-        Box::new(move |cc| Ok(Box::new(App::new(cc, app_mgr, minimized)))),
-    );
-    if let Err(error) = result {
-        let message = format!(
-            "Slipstream could not open its window:\n\n{error}\n\nIf this keeps happening, set the environment variable SLIPSTREAM_RENDERER=glow and start it again."
-        );
+    let mut problems = Vec::new();
+    for (attempt, renderer) in [first, first.other()].into_iter().enumerate() {
+        crate::applog::line(format!("opening the window with {}", renderer.name()));
         let _ = std::fs::create_dir_all(config::data_dir());
-        let _ = std::fs::write(config::data_dir().join("last-error.txt"), &message);
-        eprintln!("{message}");
-        rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Error)
-            .set_title(config::APP_NAME)
-            .set_description(message)
-            .show();
+        let _ = std::fs::write(starting_marker(), renderer.name());
+        let app_mgr = mgr.clone();
+        let startup = Startup { renderer, remember: attempt > 0 };
+        let result = eframe::run_native(
+            config::APP_NAME,
+            native_options(renderer),
+            Box::new(move |cc| Ok(Box::new(App::new(cc, app_mgr, minimized, startup)))),
+        );
+        let _ = std::fs::remove_file(starting_marker());
+        match result {
+            Ok(()) => return,
+            Err(error) => {
+                crate::applog::line(format!("the window could not open with {}: {error}", renderer.name()));
+                problems.push(format!("{}: {error}", renderer.name()));
+            }
+        }
     }
+
+    let message = format!(
+        "Slipstream could not open its window.\n\n{}\n\nDetails were saved to:\n{}",
+        problems.join("\n"),
+        crate::applog::path().display()
+    );
+    let _ = std::fs::write(config::data_dir().join("last-error.txt"), &message);
+    eprintln!("{message}");
+    rfd::MessageDialog::new()
+        .set_level(rfd::MessageLevel::Error)
+        .set_title(config::APP_NAME)
+        .set_description(message)
+        .show();
+}
+
+/// What `run` tells the window about how it was started.
+#[derive(Clone, Copy)]
+struct Startup {
+    renderer: Renderer,
+    /// This renderer is the fallback after the preferred one failed: keep it if it works.
+    remember: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -140,12 +262,14 @@ struct App {
     settings: Option<SettingsDialog>,
     confirm: Option<ConfirmRemove>,
     toasts: Toasts,
-    first_frame: bool,
+    frames: u32,
     start_minimized: bool,
+    startup: Startup,
 }
 
 impl App {
-    fn new(cc: &eframe::CreationContext<'_>, mgr: Arc<Manager>, minimized: bool) -> Self {
+    fn new(cc: &eframe::CreationContext<'_>, mgr: Arc<Manager>, minimized: bool, startup: Startup) -> Self {
+        crate::applog::line("graphics ready, building the interface");
         let tex = theme::install(&cc.egui_ctx);
         let ctx = cc.egui_ctx.clone();
         mgr.set_repaint(move || ctx.request_repaint());
@@ -160,8 +284,9 @@ impl App {
             settings: None,
             confirm: None,
             toasts: Toasts::default(),
-            first_frame: true,
+            frames: 0,
             start_minimized: minimized,
+            startup,
         };
         // Developer aid for screenshots: SLIPSTREAM_UI_OPEN=add|settings|browser|select
         match std::env::var("SLIPSTREAM_UI_OPEN").unwrap_or_default().as_str() {
@@ -172,6 +297,19 @@ impl App {
             _ => {}
         }
         app
+    }
+
+    /// Called once a few frames have made it to the screen.
+    fn window_is_up(&mut self, frame: &eframe::Frame) {
+        let _ = std::fs::remove_file(starting_marker());
+        if self.startup.remember {
+            remember_renderer(self.startup.renderer);
+        }
+        crate::applog::line(format!(
+            "window is up ({}{})",
+            graphics_description(frame),
+            if self.startup.remember { ", kept as the renderer for this machine" } else { "" }
+        ));
     }
 
     fn open_add(&mut self, prefill: Option<String>) {
@@ -948,14 +1086,21 @@ impl eframe::App for App {
         }
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        if self.first_frame {
-            self.first_frame = false;
+        self.frames = self.frames.saturating_add(1);
+        if self.frames == 1 {
+            crate::applog::line("first frame laid out");
             ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(egui::SystemTheme::Light));
             if self.start_minimized {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
             }
+        }
+        // The first frames have been drawn and shown: the window is really up.
+        if self.frames < WINDOW_UP_FRAME {
+            ctx.request_repaint();
+        } else if self.frames == WINDOW_UP_FRAME {
+            self.window_is_up(frame);
         }
         self.pump_events();
         let snaps = self.mgr.snapshots();
@@ -1014,6 +1159,24 @@ impl eframe::App for App {
     }
 }
 
+/// Which graphics adapter the window ended up on, for the log.
+fn graphics_description(frame: &eframe::Frame) -> String {
+    if let Some(state) = frame.wgpu_render_state() {
+        let info = state.adapter.get_info();
+        return format!("wgpu, {:?}, {} [{:?}], driver {} {}", info.backend, info.name, info.device_type, info.driver, info.driver_info)
+            .trim_end()
+            .to_string();
+    }
+    if let Some(gl) = frame.gl() {
+        use eframe::glow::HasContext as _;
+        // SAFETY: the context is current while the app paints, and these are plain string queries.
+        let (renderer, version) =
+            unsafe { (gl.get_parameter_string(eframe::glow::RENDERER), gl.get_parameter_string(eframe::glow::VERSION)) };
+        return format!("glow, OpenGL {version}, {renderer}");
+    }
+    "unknown renderer".to_string()
+}
+
 fn category_style(c: Category) -> (&'static str, Color32) {
     match c {
         Category::Video => (ph::FILM_STRIP, theme::PINK),
@@ -1031,4 +1194,35 @@ fn clipboard_url() -> Option<String> {
     let text = arboard::Clipboard::new().ok()?.get_text().ok()?;
     let text = text.trim();
     util::looks_like_url(text).then(|| text.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{pick_renderer, Renderer};
+
+    #[test]
+    fn renderer_choice_recovers_from_a_start_that_died() {
+        use Renderer::{Glow, Wgpu};
+        // Nothing known yet: wgpu first.
+        assert_eq!(pick_renderer(None, None, None), (Wgpu, false));
+        // The last start died while bringing up wgpu: switch and write it down.
+        assert_eq!(pick_renderer(None, None, Some(Wgpu)), (Glow, true));
+        // The saved choice is used as long as it works…
+        assert_eq!(pick_renderer(None, Some(Glow), None), (Glow, false));
+        // …a marker from the renderer we already moved away from changes nothing…
+        assert_eq!(pick_renderer(None, Some(Glow), Some(Wgpu)), (Glow, false));
+        // …and if the saved one dies too, go back.
+        assert_eq!(pick_renderer(None, Some(Glow), Some(Glow)), (Wgpu, true));
+        // An explicit SLIPSTREAM_RENDERER always wins and is never written down.
+        assert_eq!(pick_renderer(Some(Glow), Some(Wgpu), Some(Glow)), (Glow, false));
+    }
+
+    #[test]
+    fn renderer_names_round_trip() {
+        for r in [Renderer::Wgpu, Renderer::Glow] {
+            assert_eq!(Renderer::parse(r.name()), Some(r));
+        }
+        assert_eq!(Renderer::parse(" GLOW\n"), Some(Renderer::Glow));
+        assert_eq!(Renderer::parse("directx"), None);
+    }
 }

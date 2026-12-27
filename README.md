@@ -89,6 +89,8 @@ Session cookies are kept on disk only while a download is unfinished, so it can 
 ```
 src/
   main.rs            entry point: window, --headless, --cli
+  applog.rs          slipstream.log: start-up steps and crash reasons
+  native_crash.rs    Windows: records native crashes (driver faults) in the log
   config.rs          settings, data folder, start with Windows
   bridge.rs          local HTTP bridge for the extension
   util.rs            file names, formatting, categories
@@ -100,7 +102,7 @@ src/
     limiter.rs       global speed cap
     fsx.rs           sparse files on NTFS, patient rename
   ui/
-    mod.rs           window layout, list, cards, toasts
+    mod.rs           window start-up (renderer choice and fallback), layout, list, cards, toasts
     dialogs.rs       add download, settings, confirm
     widgets.rs       painted buttons, toggles, bars, sparkline
     theme.rs         colours, fonts, style
@@ -123,7 +125,7 @@ cargo test --no-default-features -- --ignored --test-threads 1    # engine again
 
 ## Troubleshooting
 
-- **The window does not open.** The app renders with DirectX 12 / Vulkan / Metal. Set the environment variable `SLIPSTREAM_RENDERER=glow` to use OpenGL instead. The reason for a failed start is written to `last-error.txt` in the data folder.
+- **The window does not open.** Every start writes a few lines to `slipstream.log` in the data folder, and a crash leaves its reason there. On Windows the window is drawn with Direct3D 12 only; Vulkan is deliberately not probed, because an outdated Vulkan driver can take the app down before its window exists. If Direct3D fails, or a start dies before the window is up, the app switches to OpenGL by itself (at the latest on the next start) and remembers that in `renderer.txt`; delete that file to start over. `SLIPSTREAM_RENDERER=wgpu` or `glow` forces one. On Windows, `diagnose.cmd` collects the process, port and crash-log details into `diagnose-log.txt`.
 - **The extension says "App not running".** Start the app, and check that the port in the popup (Advanced) matches **Settings → Browser**.
 - **"Not paired".** The extension was loaded with a different ID. Copy the ID from the popup (Advanced) into **Settings → Browser → Trusted extension IDs**.
 - **Data folder.** `%APPDATA%\Slipstream` on Windows, `~/.config/Slipstream` on Linux, `~/Library/Application Support/Slipstream` on macOS. Open it from **Settings → About**.

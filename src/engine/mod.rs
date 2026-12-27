@@ -185,20 +185,34 @@ pub const GLOBAL_HISTORY: usize = 150;
 const DOWNLOAD_HISTORY: usize = 90;
 const TICK: Duration = Duration::from_millis(400);
 
+fn build_client(system_proxy: bool) -> reqwest::Result<reqwest::Client> {
+    let mut builder = reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(20))
+        .read_timeout(Duration::from_secs(45))
+        .pool_max_idle_per_host(64)
+        .pool_idle_timeout(Duration::from_secs(60))
+        .tcp_nodelay(true)
+        .tcp_keepalive(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::limited(12))
+        .referer(false);
+    if !system_proxy {
+        builder = builder.no_proxy();
+    }
+    builder.build()
+}
+
 impl Manager {
     /// `persist = false` keeps everything in memory (used by the CLI mode and tests).
     pub fn new(settings: SharedSettings, rt: tokio::runtime::Handle, persist: bool) -> Arc<Self> {
-        let client = reqwest::Client::builder()
-            .connect_timeout(Duration::from_secs(20))
-            .read_timeout(Duration::from_secs(45))
-            .pool_max_idle_per_host(64)
-            .pool_idle_timeout(Duration::from_secs(60))
-            .tcp_nodelay(true)
-            .tcp_keepalive(Duration::from_secs(30))
-            .redirect(reqwest::redirect::Policy::limited(12))
-            .referer(false)
-            .build()
-            .expect("could not initialise the HTTP client");
+        let client = build_client(true).unwrap_or_else(|error| {
+            // A broken system proxy setting must not keep the app from starting.
+            crate::applog::line(format!("HTTP client with the system proxy failed ({error}); retrying without a proxy"));
+            build_client(false).unwrap_or_else(|error| {
+                crate::applog::line(format!("HTTP client could not be created: {error}"));
+                crate::applog::fatal_dialog(&format!("Slipstream could not start its network engine:\n\n{error}"));
+                std::process::exit(1);
+            })
+        });
 
         let (resume, limit) = {
             let s = settings.read();

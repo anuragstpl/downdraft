@@ -5,9 +5,12 @@
 // The headless build leaves the UI-only helpers unused.
 #![cfg_attr(not(feature = "gui"), allow(dead_code))]
 
+mod applog;
 mod bridge;
 mod config;
 mod engine;
+#[cfg(windows)]
+mod native_crash;
 #[cfg(feature = "gui")]
 mod ui;
 mod util;
@@ -34,12 +37,26 @@ fn main() {
         std::process::exit(cli(&args[pos + 1..]));
     }
 
+    applog::init();
+    applog::line(format!(
+        "---- {} {} starting ({} {}, pid {}, args {:?})",
+        config::APP_NAME,
+        config::APP_VERSION,
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        std::process::id(),
+        args
+    ));
+
     let settings = Arc::new(RwLock::new(config::load()));
-    let rt = tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .thread_name("slipstream-io")
-        .build()
-        .expect("could not start the async runtime");
+    let rt = match tokio::runtime::Builder::new_multi_thread().enable_all().thread_name("slipstream-io").build() {
+        Ok(rt) => rt,
+        Err(error) => {
+            applog::line(format!("could not start the async runtime: {error}"));
+            applog::fatal_dialog(&format!("Slipstream could not start its network engine:\n\n{error}"));
+            std::process::exit(1);
+        }
+    };
 
     // The bridge port doubles as the single-instance lock.
     let port = settings.read().bridge_port;
@@ -47,6 +64,7 @@ fn main() {
         Ok(listener) => Ok(listener),
         Err(e) => {
             if bridge::poke_running_instance(port) {
+                applog::line(format!("already running (port {port} answered); asked that window to come forward and left"));
                 return; // already running; its window was brought to the front
             }
             Err(format!("Port {port} is in use by another program ({e})."))
@@ -56,12 +74,15 @@ fn main() {
     let mgr = Manager::new(settings, rt.handle().clone(), true);
     match listener {
         Ok(listener) => {
+            applog::line(format!("browser bridge listening on 127.0.0.1:{port}"));
             rt.spawn(bridge::serve(listener, mgr.clone()));
         }
         Err(error) => {
+            applog::line(format!("browser bridge NOT listening: {error}"));
             *mgr.bridge.lock() = engine::BridgeStatus { listening: false, port, error: Some(error), last_seen: None };
         }
     }
+    applog::line(format!("engine ready, {} saved download(s)", mgr.snapshots().len()));
 
     let headless = has("--headless") || !cfg!(feature = "gui");
     if headless {
@@ -78,6 +99,7 @@ fn main() {
         ui::run(mgr.clone(), has("--minimized"));
     }
     mgr.shutdown();
+    applog::line("closed normally");
 }
 
 fn print_help() {
