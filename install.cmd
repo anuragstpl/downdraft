@@ -27,6 +27,15 @@ if errorlevel 1 goto :build_failed
 echo   [3/4] Installing...
 set "DEST=%LOCALAPPDATA%\Programs\Slipstream"
 if not exist "%DEST%" mkdir "%DEST%"
+rem An update cannot replace the program while it is running: ask it to close first.
+rem (A normal close request, not a forced kill; unfinished downloads continue after the restart.)
+tasklist /FI "IMAGENAME eq Slipstream.exe" 2>nul | find /I "Slipstream.exe" >nul
+if not errorlevel 1 (
+  echo         Closing the running Slipstream...
+  echo Closing the running Slipstream >> "%LOG%"
+  taskkill /IM Slipstream.exe >> "%LOG%" 2>&1
+  timeout /t 4 >nul
+)
 copy /Y "target\release\slipstream.exe" "%DEST%\Slipstream.exe" >> "%LOG%" 2>&1
 if errorlevel 1 goto :copy_failed
 powershell -NoProfile -Command "$w = New-Object -ComObject WScript.Shell; $l = $w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Slipstream.lnk')); $l.TargetPath = (Join-Path $env:LOCALAPPDATA 'Programs\Slipstream\Slipstream.exe'); $l.WorkingDirectory = (Join-Path $env:LOCALAPPDATA 'Programs\Slipstream'); $l.Description = 'Slipstream download manager'; $l.Save()" >> "%LOG%" 2>&1
