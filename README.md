@@ -108,6 +108,7 @@ src/
     theme.rs         colours, fonts, style
 extension/           Chrome extension (Manifest V3)
 assets/logo/         the logo as SVG (full, small, and grey "app not running" versions)
+store/               Chrome Web Store submission: package builder, listing text, privacy policy, images
 tools/
   test_server.py     local server that mimics throttled, flaky and range-less hosts
   e2e_extension.mjs  drives a real Chromium with the extension against the app

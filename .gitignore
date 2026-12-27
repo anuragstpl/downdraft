@@ -4,3 +4,4 @@ target/
 node_modules/
 install-log.txt
 diagnose-log.txt
+store/dist/
