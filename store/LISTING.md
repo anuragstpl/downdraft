@@ -4,10 +4,6 @@ Everything to paste into the developer dashboard, in the order the dashboard ask
 
 The quickest way to use this is `store/submit.html`: open it in a browser next to the dashboard and it gives every field below a Copy button.
 
-## 0. Publish the app download first
-
-The listing sends people to the latest GitHub release for the desktop app, so publish that before submitting: on GitHub open **Releases → Draft a new release**, choose the tag `v1.1.0`, paste `RELEASE_NOTES.md` as the description, attach `Downdraft.exe`, and press **Publish release**. `store/submit.html` has a link that fills the form in.
-
 ## 1. Upload
 
 Dashboard → **New item** → upload `store/dist/downdraft-extension-1.1.0.zip`
@@ -38,7 +34,7 @@ HOW IT WORKS
 
 THIS EXTENSION NEEDS THE DESKTOP APP
 The extension does not download anything itself. It is the browser half of Downdraft, a download manager for your computer. Get the app here:
-https://github.com/anuragstpl/downdraft/releases/latest
+https://github.com/anuragstpl/downdraft#download
 
 PRIVACY
 • The extension talks only to the Downdraft app on your own computer (127.0.0.1). There is no server, no account, no analytics and no advertising.
@@ -106,7 +102,7 @@ These are declarations you make as the publisher, so read them before ticking.
 ```
 This extension is the browser half of a desktop download manager and needs the desktop app to do anything.
 
-1. Install the Downdraft app from https://github.com/anuragstpl/downdraft/releases/latest and start it.
+1. Install the Downdraft app from https://github.com/anuragstpl/downdraft#download and start it.
 2. In the app, open Settings → Browser and add this extension's ID to "Trusted extension IDs" (the ID is shown in the extension popup under Advanced).
 3. Start any file download larger than 1 MB in Chrome. The download leaves Chrome's download bar and appears in the Downdraft window.
 

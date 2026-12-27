@@ -20,7 +20,7 @@ How much faster it is depends on the server. On servers that throttle each conne
 
 ## Download
 
-**Windows:** get `Downdraft.exe` from the [latest release](https://github.com/anuragstpl/downdraft/releases/latest) and start it. It is a single file and needs no installation. Windows may ask for confirmation the first time, because the file is not code-signed.
+**Windows:** download [Downdraft.exe](https://github.com/anuragstpl/downdraft/raw/main/downloads/Downdraft.exe) and start it. It is a single file and needs no installation. Windows may ask for confirmation the first time, because the file is not code-signed. Its checksum is in `downloads/Downdraft.exe.sha256`.
 
 **Linux and macOS:** build it from source, see below.
 
@@ -119,7 +119,7 @@ src/
 extension/           Chrome extension (Manifest V3)
 assets/logo/         the logo as SVG (full, small, and grey "app not running" versions)
 store/               Chrome Web Store submission: package builder, listing text, copy-and-paste sheet, images
-RELEASE_NOTES.md     the description of the next release
+downloads/           the ready-built Windows app
 tools/
   test_server.py     local server that mimics throttled, flaky and range-less hosts
   e2e_extension.mjs  drives a real Chromium with the extension against the app

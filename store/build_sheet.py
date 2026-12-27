@@ -10,7 +10,6 @@ import html
 import json
 import pathlib
 import re
-import urllib.parse
 
 here = pathlib.Path(__file__).resolve().parent
 text = (here / "LISTING.md").read_text(encoding="utf-8")
@@ -64,23 +63,7 @@ def note(text_: str) -> str:
     return f'<p class="note">{text_}</p>'
 
 
-version = manifest["version"]
-notes = (here.parent / "RELEASE_NOTES.md").read_text(encoding="utf-8").strip()
-# The commit the attached Downdraft.exe was built from, so the release tag points at its exact
-# source. Empty means "the newest commit".
-RELEASE_COMMIT = "540d99e168274b3ab0b7aa204739a19fe6ed4b69"
-release_fields = {"tag": f"v{version}", "title": f"Downdraft {version}", "body": notes}
-if RELEASE_COMMIT:
-    release_fields["target"] = RELEASE_COMMIT
-release_link = "https://github.com/anuragstpl/downdraft/releases/new?" + urllib.parse.urlencode(release_fields)
-
 sections = [
-    (
-        "First: publish the app download on GitHub",
-        note("The store listing sends people to the latest GitHub release for the desktop app, so that release has to exist before you submit.")
-        + note(f'Open <a href="{esc(release_link)}" target="_blank">this prepared release form</a> (tag, title and description are already filled in), drag the file below onto "Attach binaries", and press <b>Publish release</b>.')
-        + file_row("The app to attach", "..\\target\\release-out\\Downdraft.exe"),
-    ),
     (
         "Upload the package",
         note('In the <a href="https://chrome.google.com/webstore/devconsole" target="_blank">developer dashboard</a> press <b>New item</b> and choose this file. In the file window you can paste the path into the "File name" box.')
