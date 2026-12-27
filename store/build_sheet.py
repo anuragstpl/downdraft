@@ -66,9 +66,13 @@ def note(text_: str) -> str:
 
 version = manifest["version"]
 notes = (here.parent / "RELEASE_NOTES.md").read_text(encoding="utf-8").strip()
-release_link = "https://github.com/anuragstpl/downdraft/releases/new?" + urllib.parse.urlencode(
-    {"tag": f"v{version}", "title": f"Downdraft {version}", "body": notes}
-)
+# The commit the attached Downdraft.exe was built from, so the release tag points at its exact
+# source. Empty means "the newest commit".
+RELEASE_COMMIT = "540d99e168274b3ab0b7aa204739a19fe6ed4b69"
+release_fields = {"tag": f"v{version}", "title": f"Downdraft {version}", "body": notes}
+if RELEASE_COMMIT:
+    release_fields["target"] = RELEASE_COMMIT
+release_link = "https://github.com/anuragstpl/downdraft/releases/new?" + urllib.parse.urlencode(release_fields)
 
 sections = [
     (
